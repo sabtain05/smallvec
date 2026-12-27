@@ -500,6 +500,42 @@ mod insert_many_panic {
     }
 
     #[test]
+    fn panic_early_at_start_inline() {
+        let mut vec: SmallVec<[PanicOnDoubleDrop; 4]> =
+            smallvec![PanicOnDoubleDrop::new(), PanicOnDoubleDrop::new(),];
+        let result = ::std::panic::catch_unwind(::std::panic::AssertUnwindSafe(|| {
+            vec.insert_many(
+                0,
+                BadIter {
+                    hint: 2,
+                    count: 1
+                }
+            );
+        }));
+        assert!(result.is_err());
+        assert_eq!(vec.len(), 0);
+        assert!(!vec.spilled());
+    }
+
+    #[test]
+    fn panic_early_in_middle_inline() {
+        let mut vec: SmallVec<[PanicOnDoubleDrop; 6]> =
+            smallvec![PanicOnDoubleDrop::new(), PanicOnDoubleDrop::new(),];
+        let result = ::std::panic::catch_unwind(::std::panic::AssertUnwindSafe(|| {
+            vec.insert_many(
+                1,
+                BadIter {
+                    hint: 4,
+                    count: 2
+                }
+            );
+        }));
+        assert!(result.is_err());
+        assert_eq!(vec.len(), 0);
+        assert!(!vec.spilled());
+    }
+
+    #[test]
     fn panic_early_in_middle() {
         let mut vec: SmallVec<[PanicOnDoubleDrop; 0]> =
             smallvec![PanicOnDoubleDrop::new(), PanicOnDoubleDrop::new(),];
